@@ -343,6 +343,19 @@ uvx --from keymap-drawer keymap -c keymap_drawer.config.yaml draw -j config/nick
 Windowsでは、マウスの設定の「一度にスクロールする行数」を減らすと、
 1段の量が小さくなる。
 
+### 慣性スクロール
+
+右パッドで上下に速く払って指を離すと、しばらくスクロールが続き、だんだん
+遅くなって止まる（作者の `modules/zmk-input-processor-touch-inertia`）。
+もう一度触れるか、Ctrlを押すと止まる。ゆっくり動かして離したときは続かない。
+
+すべての機器で効く（右手のoverlayの `RIGHT_PAD_PROCESSORS` の最後）。
+Macでは、macOSのスクロールの加速や、スクロールをなめらかにするツールの慣性と
+重なって、流れすぎることがありうる。そう感じたら、機器の目印のレイヤーで
+処理を分けて、Macの処理からだけ外せる（`windows_layers` と同じように
+`ipad_layers` を作り、`RIGHT_PAD_PROCESSORS` から慣性を外して、要る処理にだけ
+足す）。今のMacでは気にならないので、外していない。
+
 ### ピンチで拡大・縮小
 
 右パッドで2本指を広げると拡大、縮めると縮小のキーを送る。
