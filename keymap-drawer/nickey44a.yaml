@@ -12,7 +12,7 @@ layers:
   - I
   - O
   - P
-  - {t: ;, h: FUNCTION_BT}
+  - FUNCTION_BT
   - LEFT CONTROL
   - A
   - S
@@ -24,7 +24,7 @@ layers:
   - K
   - L
   - ''''
-  - F2
+  - {t: F2, h: Ctrl+Alt+End}
   - LEFT GUI
   - {t: Z, h: LEFT SHIFT}
   - X
@@ -37,11 +37,11 @@ layers:
   - M
   - {t: ',', s: 2x (}
   - {t: ., s: 2x )}
-  - DELETE
-  - F7
-  - {t: LANG2, h: NUM}
+  - {t: ':', s: ;}
+  - {t: F7, h: Ctrl+Alt+Del}
+  - {t: LANG2, h: NUM, s: 'Cmd: Clipy'}
   - SPACE
-  - {t: LANG1, h: MOUSE}
+  - {t: LANG1, h: MOUSE, s: 'Cmd: Clipy'}
   - BACKSPACE
   - ENTER
   - {t: '-', h: RIGHT SHIFT}
@@ -147,7 +147,7 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
-  - {t: ;, h: FUNCTION_BT, s: ':'}
+  - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
@@ -172,7 +172,7 @@ layers:
   - {t: ▽, type: trans}
   - {t: ',', s: 2x (}
   - {t: ., s: 2x )}
-  - {t: ▽, type: trans}
+  - {t: ':', s: ;}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
@@ -307,7 +307,7 @@ layers:
   - '*'
   - '['
   - ']'
-  - {t: ▽, type: trans}
+  - DELETE
   - {t: ▽, type: trans}
   - {type: held}
   - {t: ▽, type: trans}
@@ -322,11 +322,11 @@ layers:
   - F3
   - F4
   - F5
-  - {t: BT0 Mac, s: 2x kbd only}
+  - {t: BT0 Mac, h: kbd only}
   - BT1 iPad
   - BT2 Android
-  - {t: BT3 Win, s: 2x kbd only}
-  - {t: BT4 Win JIS, s: 2x kbd only}
+  - {t: BT3 Win, h: kbd only}
+  - {t: BT4 Win JIS, h: kbd only}
   - {type: held}
   - {t: ▽, type: trans}
   - F6

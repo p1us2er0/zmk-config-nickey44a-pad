@@ -16,7 +16,7 @@ scripts/build.sh               # build.yaml のすべて
 ```
 
 書き込むときは、XIAOのリセットボタンを2回押すか、SYSTEMレイヤーの
-Bootキー（`;` とLANG2を押したまま外側の下。下の「Reset と Boot」）で
+Bootキー（FUNCTION_BTのキー（右外側の上）とLANG2を押したまま外側の下。下の「Reset と Boot」）で
 ブートモードにし、表示された
 `XIAO-BOOT` に `.uf2` をコピーする。
 
@@ -54,10 +54,10 @@ READMEの図（`keymap-drawer/nickey44a.svg`）で見られる。MOUSE_SLOW、IP
 | 4 | IPAD | iPadの目印。中身は空 |
 | 5 | ANDROID | Androidの目印。中身は空。WINと一緒に有効になる |
 | 6 | NUM | 数字と記号。左親指のLANG2を長押し |
-| 7 | FUNCTION_BT | Fキー、BTプロファイル、画面キャプチャ、電池残量。`;` を長押し |
+| 7 | FUNCTION_BT | Fキー、BTプロファイル、画面キャプチャ、電池残量。右外側の上を押している間 |
 | 8 | MOUSE | マウス操作。右親指のLANG1を長押し |
 | 9 | AUTO_MOUSE | 右パッドに触れると有効になる |
-| 10 | SYSTEM | Reset、Boot、電源オフ、BT_CLR。`;` とLANG2を両方押している間 |
+| 10 | SYSTEM | Reset、Boot、電源オフ、BT_CLR。FUNCTION_BTのキーとLANG2を両方押している間 |
 
 WIN、WIN_JIS、IPAD、ANDROIDは、つないでいる機器の種類を表す目印で、FUNCTION_BTの
 BTプロファイルのキーで切り替わる。
@@ -82,7 +82,7 @@ ZMKのBTプロファイルは、初期設定では5つ（接続の枠6つのう�
 
 JISのWindowsでもWINを有効にするので、WinとCtrlの入れ替えやWindows用の
 ショートカットはWINだけに書けばよく、WIN_JISにはJISで記号が違うキー
-（`;` `'` `,` `.` `-`）だけが残る。NUMより下に置いて、NUMのキーが
+（`:` `'` `,` `.` `-`）だけが残る。NUMより下に置いて、NUMのキーが
 WIN_JISのキーに負けないようにしている。
 
 AndroidのショートカットはWindowsと同じくCtrlを使うので、BT2ではWINも有効に
@@ -109,7 +109,7 @@ ZMKのコンボは、いちばん上で有効なレイヤーで動くかを決�
 キーマップの `profile_layers`）。電源スイッチで入れ直したときやソフトオフ
 から起こしたときも、Windowsのプロファイルならそのまま Windows の
 キーになる。目印を手動で切り替えるキーはない（BTプロファイルのキーの
-2回押しで、モニターを切り替えずに目印だけ合わせられる）。
+長押しで、モニターを切り替えずに目印だけ合わせられる）。
 
 番号は右手のoverlay（スワイプの切り替え）と、`nickey44a_r.conf` の
 LEDのレイヤーの色でも使っているので、変えるときは合わせて直す。
@@ -135,7 +135,7 @@ MOUSE_SLOWとAUTO_MOUSEは、右パッドに触れるたびに入れ替わるの
 1台のモニターを、Mac（USB-C）とWindows（HDMI）で共用している。BTプロファイルの
 キーで、キーボードと一緒にモニターの入力も切り替える。
 
-| キー（FUNCTION_BT） | 1回押し | 2回押し |
+| キー（FUNCTION_BT） | 1回押し | 長押し（0.3秒） |
 |---|---|---|
 | BT0（Mac） | プロファイルを切り替えてから、F19を送る | キーボードだけ切り替える |
 | BT3 / BT4（Windows） | F18を送ってから、プロファイルを切り替える | キーボードだけ切り替える |
@@ -148,7 +148,13 @@ MOUSE_SLOWとAUTO_MOUSEは、右パッドに触れるたびに入れ替わるの
   キーで知らせる。F18は、まだつながっているMacに、切り替える前に送る。
   F19は、Macに切り替えてから送る。どちらも、キーが確実にMacに届くよう、
   マクロの中で少し待つ（`bt_win`、`bt_mac` マクロ）。
-- 2回押しは、Macの内蔵ディスプレイやWindowsの画面で少し作業するとき用。
+- 長押しは、Macの内蔵ディスプレイやWindowsの画面で少し作業するとき用。
+  1回押しは離したときに、長押しは0.3秒押し続けたときに切り替わる
+  （hold-tap、tap-preferred）。
+- 以前は2回押しでキーボードだけを切り替えていた。ZMKのタップダンスは
+  受付時間（0.3秒）を1回目を押したときから数えるので、2回目が間に合わず、
+  モニターまで切り替わることがあった。1回押しも、受付時間が過ぎるまで
+  切り替わらなかった。
 
 Mac側の常駐プログラムがすること:
 
@@ -186,16 +192,51 @@ Nickey44A-PADには、tomkeyにある内側の列と最下段がなく、代わ�
 | キー | Nickey44A-PADでの位置 |
 |---|---|
 | Opt / Ctrl / Cmd | 左外側の上 / 中 / 下 |
-| `;`（長押しでFUNCTION_BT） | 右外側の上（Pの右、11） |
+| FUNCTION_BT（tomkeyでは `;` の長押し） | 右外側の上（Pの右、11）。押している間だけ |
 | `-`（長押しでShift） | 右親指の外側（43） |
 | `'` | 右ホーム段の小指（Lの右、22） |
-| Del | 右下段の小指（36） |
-| F2 / F7 | 右外側の中 / 下（23 / 37） |
+| `;` | 右下段の小指（36）。押すと `:`、Shiftで `;`（下の「`:` と `;`」） |
+| Del | NUMの右下段の小指（36）。`Ctrl+Alt+Del` はF7の長押し |
+| F2 / F7 | 右外側の中 / 下（23 / 37）。長押しは下の「Ctrl+Alt+Del」 |
 | Ctrl+Space | コンボ F + G |
 | `` ` `` | コンボ J + K |
 
 - tomkeyのSCROLLレイヤーとエンコーダーは削除した。スクロールは
   両パッドの2本指で行う。
+
+### `:` と `;`
+
+右下段の小指（36、以前のDel）は、押すと `:`、Shiftと一緒に押すと `;` に
+なる。US配列とは逆だが、`:` の方をよく打つので、Shiftなしにした。
+右外側の上（11）は、以前は押すと `;`、長押しでFUNCTION_BTだったが、
+FUNCTION_BTだけにした。長押しの判定を待たずに、押してすぐFUNCTION_BTになる。
+
+- JISのWindowsでも同じ（WIN_JISで、JISの `:` と `;` のキーを送る）。
+- Ctrl / Cmd（WindowsではWinも）と一緒に押したときは、US配列の `;` キーと
+  同じになる。`Ctrl+;`（Macのスプレッドシートでは `Cmd+;`）で今日の日付、
+  Shiftも一緒に押すと現在の時刻が入る。`Win+;` の絵文字パネルも開く。
+  JISのWindowsでは、Shiftと一緒のときはJISの `:` キーを送る（`Ctrl+:` で時刻）。
+
+### Ctrl+Alt+Del
+
+Deleteは、ほぼWindowsのサインインの `Ctrl+Alt+Del` にしか使っていなかった
+ので、右外側のF2とF7の長押しにした。押すとF2 / F7、0.5秒押し続けると
+次のキーを送る（hold-tap、tap-preferred）。サインインのほか、開いた画面で
+「ロック」を選べばロックもできる。
+
+| キー | 長押しで送るキー | 届く先 |
+|---|---|---|
+| F7（右外側の下、37） | `Ctrl+Alt+Del` | Windows本体。Macでは、Windows Appで接続しているリモートのWindows |
+| F2（右外側の中、23） | `Ctrl+Alt+End` | Windowsの「リモートデスクトップ接続」で接続しているリモートのWindows |
+
+- Windowsでは、`Ctrl+Alt+Del` はリモートデスクトップの中でも手元のPCが
+  受け取るので、リモート先には `Ctrl+Alt+End` を送る。
+- MacのWindows Appでは、Macのキーボードの `fn+Ctrl+Option+Delete` で
+  リモート先に `Ctrl+Alt+Del` が届く。F7の長押しが送るのも同じキー
+  （ZMKのDeleteは、Macの `fn+Delete` と同じ前方削除）。
+- 手元のWindowsのロックは `Win+L` でもよい。リモートデスクトップの中で
+  押しても、手元のPCがロックされる。
+- Deleteそのものは、NUM（LANG2の長押し）の同じ位置（36）にある。
 
 ### MOUSEレイヤーのMac / Windows / iPad / Android切り替え
 
@@ -205,7 +246,7 @@ IPAD、ANDROIDのどれが有効かで送るキーを変える。
 
 | キー | 操作 | Mac | Windows | iPad | Android |
 |---|---|---|---|---|---|
-| W / R | 文書の先頭 / 末尾 | `Cmd+↑` / `Cmd+↓` | `Ctrl+Home` / `Ctrl+End` | Macと同じ | Windowsと同じ |
+| W / R | 上 / 下の端（スプレッドシートでは値のある端） | `Cmd+↑` / `Cmd+↓` | `Ctrl+↑` / `Ctrl+↓` | Macと同じ | Windowsと同じ |
 | C / V | 左 / 右の仮想デスクトップ | `Ctrl+←` / `Ctrl+→` | `Win+Ctrl+←` / `Win+Ctrl+→` | ホーム画面（`Cmd+H`） / 直前のアプリ（`Cmd+Tab`） | ホーム画面（`Meta+H`） / 直前のアプリ（`Alt+Tab`） |
 | Q / A | ページの先頭 / 末尾 | `Home` / `End` | 同じ | 同じ | 同じ |
 | U / I | 左 / 右のタブ | `Ctrl+Shift+Tab` / `Ctrl+Tab` | 同じ | 同じ | 同じ |
@@ -224,20 +265,26 @@ iPadはMacと、AndroidはWindowsと同じキーで同じ操作になるので�
 Q / Aは、ブラウザではどちらでもページの先頭 / 末尾に移る。文字の入力中は、
 Windowsでは行頭 / 行末への移動になる。
 
+W / Rは、スプレッドシート（Googleスプレッドシート、Excel）で、値の入った
+セルの端へ移るのがMacと同じになるように、Windowsでは `Ctrl+↑` / `Ctrl+↓` を
+送る。以前は `Ctrl+Home` / `Ctrl+End` で、A1や最後のセルへ移っていた。
+Windowsのブラウザは `Ctrl+↑` / `Ctrl+↓` ではスクロールしないので、ページの
+先頭 / 末尾にはQ / Aを使う。
+
 切り替えは、mod-morphのレイヤー版として書いた `zmk,behavior-layer-morph`
 （`src/behavior_layer_morph.c`）で行う。レイヤーは増やしていない。
 
 ### Reset と Boot
 
 ResetとBootは、FUNCTION_BTとは別のSYSTEMレイヤーに置いてある。SYSTEMは、
-`;`（FUNCTION_BT）とLANG2（NUM）を両方押している間だけ有効になる（ZMKの
+FUNCTION_BTのキー（右外側の上）とLANG2（NUM）を両方押している間だけ有効になる（ZMKの
 conditional layer。押す順はどちらでもよい）。両手を使うので、うっかり
 入らない。SYSTEMの間はLEDが赤くなる。電源オフとBT_CLR（今のプロファイルの
 ペアリングを消す）もSYSTEMにある。
 
 ResetとBootは、押したキーがある側にだけ効く（ZMKの仕様）。左右とも外側の
-列の中と下に、左右対称に置いてある。右手の外側の上は `;`（11）なので
-使わない。BT_CLRは右手の下段の人差し指（Nの位置、32）。
+列の中と下に、左右対称に置いてある。右手の外側の上はFUNCTION_BTのキー（11）
+なので使わない。BT_CLRは右手の下段の人差し指（Nの位置、32）。
 
 | | Reset（再起動） | Boot（ブートモード） |
 |---|---|---|
@@ -246,7 +293,7 @@ ResetとBootは、押したキーがある側にだけ効く（ZMKの仕様）�
 
 FUNCTION_BTの左外側の列は、ふだんの修飾キー（Alt・Ctrl・Cmd。Windowsでは
 Alt・Win・Ctrl）のまま。`Ctrl+F5` や `Alt+F4` は、どの順で押しても打てる。
-以前はFUNCTION_BTに置いていたが、`;` を先に押してから修飾キーを押すと
+以前はFUNCTION_BTに置いていたが、FUNCTION_BTのキーを先に押してから修飾キーを押すと
 ResetやBootになってしまうので、SYSTEMに分けた。
 
 ### 画面キャプチャ
@@ -259,6 +306,29 @@ FUNCTION_BTのBの位置（29）は、つないでいる機器に合わせて画
 | Mac・iPad | `Cmd+Shift+4` | 選んだ範囲（iPadは撮ったあとに編集画面） |
 | Windows | `Win+Shift+S` | 選んだ範囲 |
 | Android | `Meta+Ctrl+S` | 画面全体（範囲を選ぶキーがない） |
+
+### Clipyのショートカット（Mac）
+
+MacのClipyのショートカットは `Alt+Space` と `Cmd+Alt+Space` にしてある。
+このキーボードではAltが左上の隅にあって押しにくいので、Cmdを押しながら
+親指のLANGキーを押して送る。
+
+| 押し方 | 送るキー |
+|---|---|
+| Cmd + LANG2（左親指） | `Alt+Space` |
+| Cmd + LANG1（右親指） | `Cmd+Alt+Space` |
+
+- Clipyの設定は変えていないので、Mac本体のキーボードでは今までどおり
+  `Alt+Space` と `Cmd+Alt+Space` で開く。
+- LANGキーを1回押したとき（Cmdなし）と長押し（NUM / MOUSE）は、以前の
+  `&lt` と同じ（tap-preferred、200 ms）。ダブルタップにしなかったのは、
+  入力の切り替えで1回押したときに送るのが遅れ、長押しでNUM / MOUSEに
+  入るのも遅れるため。
+- Macのプロファイル（BT0、BT5）だけ。WINかIPADが有効なとき（Windows、
+  Android、iPad）は、Cmdの位置のキーと一緒に押しても、LANG1 / LANG2を
+  そのまま送る。
+- `lt_lang1` / `lt_lang2`（hold-tap）の1回押しを、layer morphで機器を、
+  mod-morphでCmdを見て選ぶ。
 
 ### キーマップの編集
 
@@ -402,7 +472,7 @@ WINのレイヤーの処理では入力をそのまま使ってしまう（2026-
 
 ### 電池残量の表示
 
-`;`（FUNCTION_BT）を押したままVを押すと、右手のLEDに、右手、左手の順で
+FUNCTION_BTのキー（右外側の上）を押したままVを押すと、右手のLEDに、右手、左手の順で
 電池残量を2秒ずつ色で表示する。
 
 | 色 | 残量 |
@@ -414,8 +484,8 @@ WINのレイヤーの処理では入力をそのまま使ってしまう（2026-
 
 - 電源を入れたときに光る色も、同じ基準。
 - 左手のLEDにも、同時に左手の残量が出る。
-- `;` を押したままだと、2つの表示の間にFUNCTION_BTレイヤーの色（水色）が
-  挟まる。Vを押したら `;` も離すと見やすい。
+- FUNCTION_BTのキーを押したままだと、2つの表示の間にFUNCTION_BTレイヤーの
+  色（水色）が挟まる。Vを押したらFUNCTION_BTのキーも離すと見やすい。
 - 残量は電池の電圧から推定していて、単4のNi-MH電池向けに合わせてある
   （`boards/shields/nickey44a/nickey44a.dtsi`）。Ni-MHは使っている間の
   電圧の変化が小さいので、目安として見る。
@@ -424,7 +494,7 @@ WINのレイヤーの処理では入力をそのまま使ってしまう（2026-
 
 ### ソフトオフ
 
-- **切る**：`;` とLANG2を押したまま（SYSTEM）、左外側の上（位置0）を
+- **切る**：FUNCTION_BTのキーとLANG2を押したまま（SYSTEM）、左外側の上（位置0）を
   1秒以上押してから離す。左右とも切れ、LEDも消える。
 - **起こす**：左右それぞれの電源スイッチを、切ってから入れ直す。
   キーを押しても起きない。
@@ -498,6 +568,20 @@ LEDは、そのときのレイヤーの色で光ったまま残っていた。�
   ピンチと大きさのリセット（Chromeでは効かない見込み）、LANG1 / LANG2や
   コンボのCtrl+Spaceでの入力の切り替え、左パッドの左右で何も起きないこと、
   LEDが消えたままのこと。
+- Mac：Cmd + LANG1 / LANG2でClipyが開くこと。LANG1 / LANG2の1回押しと
+  長押し（NUM / MOUSE）が以前と変わらないこと。
+- Windows（BT3、BT4）：MOUSEのW / Rで、スプレッドシートの値の入ったセルの
+  端へ移ること（`Ctrl+↑` / `Ctrl+↓` に変えたあと）。
+- BT0 / BT3 / BT4：1回押しでモニターも切り替わり、長押しでキーボードだけ
+  切り替わること（2回押しから長押しに変えたあと）。
+- 右下段の小指（36）で `:`、Shiftと一緒に `;` が出ること（Mac・Windows・
+  JISのWindows）。Ctrl / Cmdと一緒でスプレッドシートに日付、Shiftも一緒で
+  時刻が入ること。NUMの同じ位置でDelete。右外側の上を押してすぐFUNCTION_BTに
+  なり、SYSTEM（LANG2と一緒）にも入れること。
+- F7の長押しで、WindowsのサインインとMacのWindows Appのリモート先に
+  `Ctrl+Alt+Del` が届くこと。F2の長押しで、Windowsのリモートデスクトップ
+  接続のリモート先にサインインとロックの画面が出ること。F2 / F7を押したとき
+  （IMEのF7でのカタカナ変換など）が今までどおりのこと。
 - Windows JISで、NUMの記号とコンボの `` ` `` `=` が正しく出ること。
 - 電源を入れ直したあと、Windows・iPad・Androidのプロファイルで目印が戻っていること。
 - 右クリックが右親指の外側（`-`）に移り、BackSpaceが打てること。

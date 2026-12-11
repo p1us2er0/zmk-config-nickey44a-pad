@@ -7,9 +7,12 @@
  * are &none. 42 keys are left. Moved keys:
  *   tomkey bottom row Cmd / Opt / Ctrl -> left outer column bottom / top / middle
  *   tomkey inner ;/FUNCTION            -> right outer column top (11), FUNCTION_BT
+ *                                         only (no ;)
  *   tomkey inner -/Shift               -> right thumb outer (43)
  *   tomkey inner '                     -> right home row, pinky (22)
- *   tomkey bottom right Del            -> right bottom row, pinky (36)
+ *   tomkey bottom right Del            -> NUM, right bottom row, pinky (36); that
+ *                                         key is : and ; now, and F7 held
+ *                                         sends Ctrl+Alt+Del
  *   tomkey pinky F2 / F7               -> right outer column middle / bottom (23 / 37)
  *   tomkey inner Ctrl+Space            -> combo F + G
  *   tomkey combo ' + H for `           -> J + K
@@ -20,7 +23,7 @@
  * the top row, the second Mac and iPad below the first. Its left outer column stays the
  * modifiers, so that they work with the F keys in either order. Reset,
  * Boot, soft off and BT_CLR are on SYSTEM, which is on only while both
- * FUNCTION_BT and NUM are held (; and LANG2, two hands): Reset and Boot on the
+ * FUNCTION_BT and NUM are held (right outer top and LANG2, two hands): Reset and Boot on the
  * outer column of both halves, middle and bottom, as the right outer top
  * is the FUNCTION_BT key itself.
  *
@@ -194,7 +197,8 @@
         };
     };
 
-    // SYSTEM while both NUM and FUNCTION_BT are held (; and LANG2).
+    // SYSTEM while both NUM and FUNCTION_BT are held (right outer top and
+    // LANG2).
     conditional_layers {
         compatible = "zmk,conditional-layers";
 
@@ -361,6 +365,65 @@
             tapping-term-ms = <500>;
         };
 
+        /*
+         * The thumb LANG2 and LANG1 keys: held, NUM and MOUSE as with &lt
+         * (same flavor and tapping term); tapped, LANG2 and LANG1, or on the
+         * Mac with Cmd held, the Clipy shortcuts: Cmd+LANG2 sends
+         * Alt+Space and Cmd+LANG1 Cmd+Alt+Space. Clipy keeps those
+         * shortcuts so that the Mac's own keyboard works as before, and Alt
+         * is in the top left corner here. The other hosts get LANG2 and
+         * LANG1 as before.
+         */
+        lt_lang2: lt_lang2 {
+            compatible = "zmk,behavior-hold-tap";
+            label = "LT_LANG2";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&mo>, <&lang2_tap>;
+        };
+
+        lt_lang1: lt_lang1 {
+            compatible = "zmk,behavior-hold-tap";
+            label = "LT_LANG1";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&mo>, <&lang1_tap>;
+        };
+
+        lang2_tap: lang2_tap {
+            compatible = "zmk,behavior-layer-morph";
+            #binding-cells = <0>;
+            bindings = <&lang2_mac>, <&kp LANG2>;
+            layers = <LAYER_WIN LAYER_IPAD>;
+        };
+
+        lang1_tap: lang1_tap {
+            compatible = "zmk,behavior-layer-morph";
+            #binding-cells = <0>;
+            bindings = <&lang1_mac>, <&kp LANG1>;
+            layers = <LAYER_WIN LAYER_IPAD>;
+        };
+
+        // Cmd is masked while the second binding is pressed, so Cmd+LANG2
+        // sends Alt+Space alone; LANG1's Cmd comes from its own binding.
+        lang2_mac: lang2_mac {
+            compatible = "zmk,behavior-mod-morph";
+            label = "LANG2_MAC";
+            #binding-cells = <0>;
+            bindings = <&kp LANG2>, <&kp LA(SPACE)>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
+
+        lang1_mac: lang1_mac {
+            compatible = "zmk,behavior-mod-morph";
+            label = "LANG1_MAC";
+            #binding-cells = <0>;
+            bindings = <&kp LANG1>, <&kp LG(LA(SPACE))>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
+
         td_comma_left_parenthesis: td_comma_left_parenthesis {
             compatible = "zmk,behavior-tap-dance";
             label = "TD_COMMA_LEFT_PARENTHESIS";
@@ -402,28 +465,10 @@
             mods = <(MOD_LSFT|MOD_RSFT)>;
         };
 
-        semi_jis: semi_jis {
-            compatible = "zmk,behavior-mod-morph";
-            label = "SEMI_JIS";
-            #binding-cells = <0>;
-            bindings = <&kp SEMI_JIS>, <&kp COLON_JIS>;
-
-            mods = <(MOD_LSFT|MOD_RSFT)>;
-        };
-
         mt_minus_jis: mt_minus_jis {
             compatible = "zmk,behavior-hold-tap";
             label = "MT_MINUS_JIS";
             bindings = <&kp>, <&minus_jis>;
-
-            #binding-cells = <2>;
-            tapping-term-ms = <500>;
-        };
-
-        lt_semi_jis: lt_semi_jis {
-            compatible = "zmk,behavior-hold-tap";
-            label = "LT_SEMI_JIS";
-            bindings = <&mo>, <&semi_jis>;
 
             #binding-cells = <2>;
             tapping-term-ms = <500>;
@@ -443,32 +488,109 @@
             bindings = <&kp DOT_JIS>, <&kp RIGHT_PARENTHESIS_JIS>;
         };
 
-        // Profile keys: a single tap switches the keyboard and the monitor, a
-        // double tap switches only the keyboard (to work on the Mac's built-in
-        // display, or on the Windows PC's own screen, for a moment). A single
-        // tap waits out the tapping term before it acts.
-        td_bt_mac_0: td_bt_mac_0 {
-            compatible = "zmk,behavior-tap-dance";
-            label = "TD_BT_MAC_0";
+        // Right bottom row, pinky (36), where Delete was: ':' tapped and ';'
+        // with Shift, the other way round from US, as ':' is typed more
+        // often. With Ctrl or Cmd (Win) held it is the US ; key again, so
+        // that Ctrl+; (Cmd+; on the Mac) enters the date in a spreadsheet
+        // and with Shift as well the time; keep-mods leaves Ctrl and Cmd
+        // in. The right outer top key (11) used to type ';' and ':' and is
+        // now only the FUNCTION_BT key.
+        colon_semi: colon_semi {
+            compatible = "zmk,behavior-mod-morph";
+            label = "COLON_SEMI";
             #binding-cells = <0>;
-            tapping-term-ms = <300>;
-            bindings = <&bt_mac 0>, <&bt_mac_kbd 0>;
+            bindings = <&colon_first>, <&kp SEMI>;
+            mods = <(MOD_LCTL|MOD_RCTL|MOD_LGUI|MOD_RGUI)>;
+            keep-mods = <(MOD_LCTL|MOD_RCTL|MOD_LGUI|MOD_RGUI)>;
         };
 
-        td_bt_win_3: td_bt_win_3 {
-            compatible = "zmk,behavior-tap-dance";
-            label = "TD_BT_WIN_3";
+        // Shift is masked for ';'.
+        colon_first: colon_first {
+            compatible = "zmk,behavior-mod-morph";
+            label = "COLON_FIRST";
             #binding-cells = <0>;
-            tapping-term-ms = <300>;
-            bindings = <&bt_win 3>, <&bt_win_kbd 3>;
+            bindings = <&kp COLON>, <&kp SEMI>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
         };
 
-        td_bt_win_jis_4: td_bt_win_jis_4 {
-            compatible = "zmk,behavior-tap-dance";
-            label = "TD_BT_WIN_JIS_4";
+        // The same on JIS, where ':' is a key of its own and Shift+; is '+':
+        // with Ctrl or Win, ; alone and the : key with Shift (masked).
+        colon_semi_jis: colon_semi_jis {
+            compatible = "zmk,behavior-mod-morph";
+            label = "COLON_SEMI_JIS";
             #binding-cells = <0>;
+            bindings = <&colon_first_jis>, <&semi_first_jis>;
+            mods = <(MOD_LCTL|MOD_RCTL|MOD_LGUI|MOD_RGUI)>;
+            keep-mods = <(MOD_LCTL|MOD_RCTL|MOD_LGUI|MOD_RGUI)>;
+        };
+
+        colon_first_jis: colon_first_jis {
+            compatible = "zmk,behavior-mod-morph";
+            label = "COLON_FIRST_JIS";
+            #binding-cells = <0>;
+            bindings = <&kp COLON_JIS>, <&kp SEMI_JIS>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        semi_first_jis: semi_first_jis {
+            compatible = "zmk,behavior-mod-morph";
+            label = "SEMI_FIRST_JIS";
+            #binding-cells = <0>;
+            bindings = <&kp SEMI_JIS>, <&kp COLON_JIS>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        // F2 and F7 (right outer column, middle and bottom): tapped, the F
+        // key; held (500 ms), the Windows security screen, to sign in or to
+        // lock. F7 sends Ctrl+Alt+Del: on Windows for the PC itself, and on
+        // the Mac for a remote Windows in Windows App, as fn+Ctrl+Opt+Delete
+        // does. F2 sends Ctrl+Alt+End, for a remote Windows in Remote
+        // Desktop Connection on Windows, which keeps Ctrl+Alt+Del for the
+        // local PC. Delete was used almost only for Ctrl+Alt+Del and is on
+        // NUM now.
+        ht_kp: ht_kp {
+            compatible = "zmk,behavior-hold-tap";
+            label = "HT_KP";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <500>;
+            bindings = <&kp>, <&kp>;
+        };
+
+        // Profile keys for the hosts that share the monitor: a tap switches
+        // the keyboard and the monitor as soon as the key is released, a
+        // hold (300 ms) switches only the keyboard (to work on the Mac's
+        // built-in display, or on the Windows PC's own screen, for a
+        // moment). The profile is given twice, for the hold and for the
+        // tap: &ht_bt_mac 0 0. These were tap dances, with a double tap
+        // for the keyboard only, but ZMK counts a tap dance's term from the
+        // first press, so the second tap sometimes came too late and the
+        // monitor switched as well.
+        ht_bt_mac: ht_bt_mac {
+            compatible = "zmk,behavior-hold-tap";
+            label = "HT_BT_MAC";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
             tapping-term-ms = <300>;
-            bindings = <&bt_win_jis 4>, <&bt_win_jis_kbd 4>;
+            bindings = <&bt_mac_kbd>, <&bt_mac>;
+        };
+
+        ht_bt_win: ht_bt_win {
+            compatible = "zmk,behavior-hold-tap";
+            label = "HT_BT_WIN";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <300>;
+            bindings = <&bt_win_kbd>, <&bt_win>;
+        };
+
+        ht_bt_win_jis: ht_bt_win_jis {
+            compatible = "zmk,behavior-hold-tap";
+            label = "HT_BT_WIN_JIS";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <300>;
+            bindings = <&bt_win_jis_kbd>, <&bt_win_jis>;
         };
 
         tog_on: tog_on {
@@ -506,17 +628,22 @@
          * first binding is for the Mac, the second for WIN and WIN_JIS (on
          * while a Windows profile is selected). See src/behavior_layer_morph.c.
          */
+        // W and R: Cmd+Up/Down on the Mac, Ctrl+Up/Down on Windows. In a
+        // spreadsheet (Google Sheets, Excel) both jump to the edge of the
+        // cells with values. Ctrl+Home/End, sent before, went to A1 and the
+        // last cell instead. Windows browsers do not scroll with
+        // Ctrl+Up/Down; Q and A (Home/End) do.
         doc_top: doc_top {
             compatible = "zmk,behavior-layer-morph";
             #binding-cells = <0>;
-            bindings = <&kp LG(UP_ARROW)>, <&kp LC(HOME)>;
+            bindings = <&kp LG(UP_ARROW)>, <&kp LC(UP_ARROW)>;
             layers = <LAYER_WIN>;
         };
 
         doc_bottom: doc_bottom {
             compatible = "zmk,behavior-layer-morph";
             #binding-cells = <0>;
-            bindings = <&kp LG(DOWN_ARROW)>, <&kp LC(END)>;
+            bindings = <&kp LG(DOWN_ARROW)>, <&kp LC(DOWN_ARROW)>;
             layers = <LAYER_WIN>;
         };
 
@@ -687,10 +814,10 @@
 
         MAC {
             bindings = <
-&kp LEFT_ALT      &kp Q             &kp W  &kp E  &kp R                &kp T                                              &kp Y      &kp U                  &kp I                       &kp O                      &kp P             &lt LAYER_FUNCTION_BT SEMI
-&kp LEFT_CONTROL  &kp A             &kp S  &kp D  &kp F                &kp G                                              &kp H      &kp J                  &kp K                       &kp L                      &kp SINGLE_QUOTE  &kp F2
-&kp LEFT_GUI      &mt LEFT_SHIFT Z  &kp X  &kp C  &kp V                &kp B      &none                    &none          &kp N      &kp M                  &td_comma_left_parenthesis  &td_dot_right_parenthesis  &kp DELETE        &kp F7
-                                                  &lt LAYER_NUM LANG2  &kp SPACE  &lt LAYER_MOUSE LANG1    &kp BACKSPACE  &kp ENTER  &mt RIGHT_SHIFT MINUS
+&kp LEFT_ALT      &kp Q             &kp W  &kp E  &kp R                &kp T                                              &kp Y      &kp U                  &kp I                       &kp O                      &kp P             &mo LAYER_FUNCTION_BT
+&kp LEFT_CONTROL  &kp A             &kp S  &kp D  &kp F                &kp G                                              &kp H      &kp J                  &kp K                       &kp L                      &kp SINGLE_QUOTE  &ht_kp LC(LA(END)) F2
+&kp LEFT_GUI      &mt LEFT_SHIFT Z  &kp X  &kp C  &kp V                &kp B      &none                    &none          &kp N      &kp M                  &td_comma_left_parenthesis  &td_dot_right_parenthesis  &colon_semi       &ht_kp LC(LA(DELETE)) F7
+                                                  &lt_lang2 LAYER_NUM 0  &kp SPACE  &lt_lang1 LAYER_MOUSE 0    &kp BACKSPACE  &kp ENTER  &mt RIGHT_SHIFT MINUS
             >;
         };
 
@@ -721,9 +848,9 @@
         // on JIS. The NUM symbols that move are layer morphs on NUM.
         WIN_JIS {
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans                    &trans  &trans                      &trans                          &trans                         &trans             &lt_semi_jis LAYER_FUNCTION_BT 0
+&trans  &trans  &trans  &trans  &trans  &trans                    &trans  &trans                      &trans                          &trans                         &trans             &trans
 &trans  &trans  &trans  &trans  &trans  &trans                    &trans  &trans                      &trans                          &trans                         &single_quote_jis  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &none     &none   &trans  &trans                      &td_comma_left_parenthesis_jis  &td_dot_right_parenthesis_jis  &trans             &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &none     &none   &trans  &trans                      &td_comma_left_parenthesis_jis  &td_dot_right_parenthesis_jis  &colon_semi_jis    &trans
                                 &trans  &trans  &trans    &trans  &trans  &mt_minus_jis LEFT_SHIFT 0
             >;
         };
@@ -757,14 +884,14 @@
             bindings = <
 &trans  &kp NUMBER_1     &kp NUMBER_2  &kp NUMBER_3  &kp NUMBER_4  &kp N5                         &kp NUMBER_6  &kp N7     &kp N8     &kp N9     &kp N0  &trans
 &trans  &kp EXCLAMATION  &sym_at       &kp HASH      &kp DOLLAR    &kp PERCENT                    &sym_caret    &sym_amps  &sym_lbrc  &sym_rbrc  &trans  &trans
-&trans  &trans           &kp SLASH     &sym_bsls     &sym_pipe     &sym_tilde   &none     &none   &kp QUESTION  &sym_star  &sym_lbkt  &sym_rbkt  &trans  &trans
+&trans  &trans           &kp SLASH     &sym_bsls     &sym_pipe     &sym_tilde   &none     &none   &kp QUESTION  &sym_star  &sym_lbkt  &sym_rbkt  &kp DELETE  &trans
                                                      &trans        &trans       &trans    &trans  &trans        &trans
             >;
         };
 
         FUNCTION_BT {
             bindings = <
-&trans  &kp F1   &kp F2   &kp F3       &kp F4    &kp F5                     &td_bt_mac_0   &bt_ipad 1  &bt_android 2  &td_bt_win_3  &td_bt_win_jis_4  &trans
+&trans  &kp F1   &kp F2   &kp F3       &kp F4    &kp F5                     &ht_bt_mac 0 0  &bt_ipad 1  &bt_android 2  &ht_bt_win 3 3  &ht_bt_win_jis 4 4  &trans
 &trans  &kp F6   &kp F7   &kp F8       &kp F9    &kp F10                    &bt_mac_kbd 5  &bt_ipad 6  &trans         &trans        &trans            &trans
 &trans  &kp F11  &kp F12  &trans       &ind_bat  &screenshot  &none  &none   &trans         &trans      &trans         &trans        &trans            &trans
                                        &trans    &trans   &trans    &trans  &trans         &trans
@@ -795,7 +922,7 @@
 
         // Layer 10. Keys that stop or reset the keyboard, kept off FUNCTION_BT so
         // that the modifiers on its left outer column stay safe: on only
-        // while both ; (FUNCTION_BT) and LANG2 (NUM) are held. Reset and Boot act
+        // while both FUNCTION_BT (right outer top) and LANG2 (NUM) are held. Reset and Boot act
         // on the half they are on.
         SYSTEM {
             bindings = <
