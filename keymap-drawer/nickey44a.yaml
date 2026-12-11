@@ -322,11 +322,11 @@ layers:
   - F3
   - F4
   - F5
-  - {t: BT0 Mac, h: kbd only}
+  - {t: BT0 Mac, h: + monitor}
   - BT1 iPad
   - BT2 Android
-  - {t: BT3 Win, h: kbd only}
-  - {t: BT4 Win JIS, h: kbd only}
+  - {t: BT3 Win, h: + monitor}
+  - {t: BT4 Win JIS, h: + monitor}
   - {type: held}
   - {t: ▽, type: trans}
   - F6

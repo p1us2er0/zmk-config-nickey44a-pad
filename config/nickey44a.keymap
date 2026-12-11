@@ -264,7 +264,9 @@
 
         // F18 asks the Mac to hand the monitor over to Windows before the
         // keyboard leaves it. The wait lets the release reach the Mac before
-        // the profile switch.
+        // the profile switch. F18 goes to the host the keyboard is on, so
+        // the monitor moves only when the keyboard leaves the Mac (BT0):
+        // after a tap to Windows, tap BT0 before holding BT3 or BT4.
         bt_win: bt_win {
             compatible = "zmk,behavior-macro-one-param";
             #binding-cells = <1>;
@@ -560,21 +562,24 @@
         };
 
         // Profile keys for the hosts that share the monitor: a tap switches
-        // the keyboard and the monitor as soon as the key is released, a
-        // hold (300 ms) switches only the keyboard (to work on the Mac's
-        // built-in display, or on the Windows PC's own screen, for a
-        // moment). The profile is given twice, for the hold and for the
-        // tap: &ht_bt_mac 0 0. These were tap dances, with a double tap
-        // for the keyboard only, but ZMK counts a tap dance's term from the
-        // first press, so the second tap sometimes came too late and the
-        // monitor switched as well.
+        // only the keyboard, as soon as the key is released, and leaves the
+        // monitor where it is (to work on the Mac's built-in display, or on
+        // the Windows PC's own screen); a hold (300 ms) switches the
+        // keyboard and the monitor. tap-preferred, so that only the time
+        // makes a hold and no other key turns a tap into a monitor switch.
+        // The profile is given twice, for the hold and for the tap:
+        // &ht_bt_mac 0 0. A tap used to switch the monitor as well and a
+        // hold only the keyboard. Before that these were tap dances, with a
+        // double tap for the keyboard only, but ZMK counts a tap dance's
+        // term from the first press, so the second tap sometimes came too
+        // late and the monitor switched as well.
         ht_bt_mac: ht_bt_mac {
             compatible = "zmk,behavior-hold-tap";
             label = "HT_BT_MAC";
             #binding-cells = <2>;
             flavor = "tap-preferred";
             tapping-term-ms = <300>;
-            bindings = <&bt_mac_kbd>, <&bt_mac>;
+            bindings = <&bt_mac>, <&bt_mac_kbd>;
         };
 
         ht_bt_win: ht_bt_win {
@@ -583,7 +588,7 @@
             #binding-cells = <2>;
             flavor = "tap-preferred";
             tapping-term-ms = <300>;
-            bindings = <&bt_win_kbd>, <&bt_win>;
+            bindings = <&bt_win>, <&bt_win_kbd>;
         };
 
         ht_bt_win_jis: ht_bt_win_jis {
@@ -592,7 +597,7 @@
             #binding-cells = <2>;
             flavor = "tap-preferred";
             tapping-term-ms = <300>;
-            bindings = <&bt_win_jis_kbd>, <&bt_win_jis>;
+            bindings = <&bt_win_jis>, <&bt_win_jis_kbd>;
         };
 
         tog_on: tog_on {
