@@ -20,8 +20,10 @@
  * FUNCTION_BT has the F keys on the left (F1-F5 on the top row, F6-F10 on
  * the home row, then F11 and F12, with battery on V and screenshot on B)
  * and the Bluetooth profiles on the right: the first host of each kind on
- * the top row, the second Mac and iPad below the first. Its left outer column stays the
- * modifiers, so that they work with the F keys in either order. Reset,
+ * the top row, the second Mac and iPad below the first. F20 on M, below the
+ * iPad profiles, asks the Mac to connect or disconnect the iPad over
+ * Sidecar. The left outer column stays the modifiers, so that they work
+ * with the F keys in either order. Reset,
  * Boot, soft off and BT_CLR are on SYSTEM, which is on only while both
  * FUNCTION_BT and NUM are held (right outer top and LANG2, two hands): Reset and Boot on the
  * outer column of both halves, middle and bottom, as the right outer top
@@ -889,11 +891,15 @@
             >;
         };
 
+        // F20 on M (33), below the iPad profiles: the Mac's resident program
+        // that takes F18 and F19 for the monitor connects the iPad over
+        // Sidecar, or disconnects it. F20 goes to the host the keyboard is
+        // on, so it does something only while that is the Mac.
         FUNCTION_BT {
             bindings = <
 &trans  &kp F1   &kp F2   &kp F3       &kp F4    &kp F5                     &ht_bt_mac 0 0  &bt_ipad 1  &bt_android 2  &ht_bt_win 3 3  &ht_bt_win_jis 4 4  &trans
 &trans  &kp F6   &kp F7   &kp F8       &kp F9    &kp F10                    &bt_mac_kbd 5  &bt_ipad 6  &trans         &trans        &trans            &trans
-&trans  &kp F11  &kp F12  &trans       &ind_bat  &screenshot  &none  &none   &trans         &trans      &trans         &trans        &trans            &trans
+&trans  &kp F11  &kp F12  &trans       &ind_bat  &screenshot  &none  &none   &trans         &kp F20     &trans         &trans        &trans            &trans
                                        &trans    &trans   &trans    &trans  &trans         &trans
             >;
         };

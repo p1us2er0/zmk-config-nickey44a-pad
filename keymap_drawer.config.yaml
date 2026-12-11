@@ -23,6 +23,7 @@ parse_config:
     "&bt_mac_kbd 5": {t: BT5 Mac, s: kbd only}
     "&bt_ipad 1": BT1 iPad
     "&bt_ipad 6": BT6 iPad
+    "&kp F20": {t: iPad Sidecar, s: F20}
     "&bt_android 2": BT2 Android
     "&ht_bt_win 3 3": {t: BT3 Win, h: kbd only}
     "&ht_bt_win_jis 4 4": {t: BT4 Win JIS, h: kbd only}
